@@ -3,38 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Podcast Outreach & Episode Finder</title>
+  <title>Podcast Finder & Contact Exporter</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #111827; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1150px; margin: 2rem auto; padding: 0 1rem; color: #111827; }
+    h1 { margin-bottom: 0.25rem; }
+    .sub { color: #4b5563; margin-top: 0; margin-bottom: 1.25rem; }
     .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
-    label { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; gap: 0.25rem; }
-    input, select, button { padding: 0.5rem 0.75rem; font-size: 0.95rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    label.field { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; gap: 0.25rem; }
+    input, select, button { padding: 0.55rem 0.75rem; font-size: 0.95rem; border: 1px solid #d1d5db; border-radius: 6px; }
     button { background: #111827; color: #fff; cursor: pointer; font-weight: 600; }
     button.secondary { background: #fff; color: #111827; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0; }
+    .check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; cursor: pointer; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { border: 1px solid #e5e7eb; padding: 0.5rem; text-align: left; vertical-align: top; }
-    th { background: #f9fafb; position: sticky; top: 0; }
-    .status { color: #4b5563; font-size: 0.9rem; }
+    th { background: #f9fafb; }
+    .status { color: #374151; font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <h1>Podcast Finder</h1>
-  <p class="status">Search podcasts, filter recent episodes, extract host/RSS contacts, and export directly to CSV.</p>
+  <p class="sub">Search podcasts, filter recent episodes, pull host contacts, and download CSV directly.</p>
 
   <div class="controls">
-    <label>Keyword
+    <label class="field">Keyword
       <input id="keyword" type="text" value="AI" placeholder="e.g. AI, startups, marketing" />
     </label>
-    <label>Published within
+
+    <label class="field">Time window
       <select id="windowDays">
         <option value="3">Last 3 days</option>
         <option value="7" selected>Last 7 days</option>
         <option value="30">Last month (30 days)</option>
       </select>
     </label>
-    <label>Shows to check
+
+    <label class="field">Shows to scan
       <select id="limit">
         <option value="25">25</option>
         <option value="50" selected>50</option>
@@ -42,39 +48,52 @@
         <option value="200">200</option>
       </select>
     </label>
-    <label>CORS Proxy Prefix (optional for RSS)
-      <input id="proxy" type="text" placeholder="https://your-proxy/?url=" />
+
+    <label class="field">Cloudflare Worker URL
+      <input id="workerUrl" type="text" placeholder="https://your-worker.workers.dev" style="min-width: 260px;" />
     </label>
-    <button id="searchBtn" type="button">Search & Scan</button>
+
+    <button id="searchBtn" type="button">Search & Export Ready</button>
   </div>
 
   <div class="bar">
-    <label style="flex-direction:row; align-items:center; gap:0.4rem; font-weight:500;">
-      <input id="emailOnly" type="checkbox" /> Only rows with email
+    <label class="check">
+      <input id="emailOnly" type="checkbox" /> Only rows with host email
     </label>
-    <label style="flex-direction:row; align-items:center; gap:0.4rem; font-weight:500;">
+    <label class="check">
       <input id="dedupeEmail" type="checkbox" /> Unique host emails only
     </label>
     <button id="exportCsvBtn" class="secondary" type="button" disabled>Download CSV</button>
     <span id="status" class="status"></span>
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Show</th>
-        <th>Host Name</th>
-        <th>Host Email</th>
-        <th>Website</th>
-        <th>Episode</th>
-        <th>Published</th>
-        <th>Feed URL</th>
-      </tr>
-    </thead>
-    <tbody id="resultsBody"></tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Show</th>
+          <th>Host Name</th>
+          <th>Host Email</th>
+          <th>Website</th>
+          <th>Episode</th>
+          <th>Published</th>
+          <th>Feed URL</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
 
   <script>
+    // Optional: paste your Worker URL here once so you don't have to type it
+    const DEFAULT_WORKER_URL = "";
+
+    const workerInput = document.getElementById("workerUrl");
+    workerInput.value = localStorage.getItem("pf_worker_url") || DEFAULT_WORKER_URL;
+    workerInput.addEventListener("change", () => {
+      localStorage.setItem("pf_worker_url", workerInput.value.trim());
+    });
+
     let allRows = [];
 
     function jsonpItunes(term, limit) {
@@ -99,11 +118,10 @@
 
         script.onerror = () => {
           cleanup();
-          reject(new Error("iTunes JSONP request failed"));
+          reject(new Error("iTunes request failed"));
         };
 
-        const url = `https://itunes.apple.com/search?media=podcast&entity=podcast&term=${encodeURIComponent(term)}&limit=${limit}&callback=${cbName}`;
-        script.src = url;
+        script.src = `https://itunes.apple.com/search?media=podcast&entity=podcast&term=${encodeURIComponent(term)}&limit=${limit}&callback=${cbName}`;
         document.body.appendChild(script);
       });
     }
@@ -125,31 +143,43 @@
 
       const itunesAuthor = getTextByLocalName(channel, "author");
       const managingEditor = (channel.querySelector("managingEditor")?.textContent || "").trim();
+
       let hostName = itunesAuthor;
       if (!hostName && managingEditor) {
-        const m = managingEditor.match(/\(([^)]+)\)/);
-        hostName = m ? m[1].trim() : managingEditor;
+        const match = managingEditor.match(/\(([^)]+)\)/);
+        hostName = match ? match[1].trim() : managingEditor;
       }
 
       let hostEmail = "";
       const ownerEls = Array.from(channel.getElementsByTagName("*")).filter(el => el.localName === "owner");
       for (const owner of ownerEls) {
         const em = getTextByLocalName(owner, "email");
-        if (em.includes("@")) { hostEmail = em; break; }
+        if (em.includes("@")) {
+          hostEmail = em;
+          break;
+        }
       }
       if (!hostEmail && managingEditor) {
         const beforeParen = managingEditor.split("(")[0].trim();
-        if (beforeParen.includes("@")) hostEmail = beforeParen;
+        if (beforeParen.includes("@")) {
+          hostEmail = beforeParen;
+        }
       }
 
       const podcastWebsite = (channel.querySelector("link")?.textContent || "").trim();
       return { hostName, hostEmail, podcastWebsite };
     }
 
-    async function fetchFeedXml(feedUrl, proxyPrefix) {
-      const target = proxyPrefix ? `${proxyPrefix}${encodeURIComponent(feedUrl)}` : feedUrl;
-      const res = await fetch(target);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    async function fetchFeedXml(feedUrl, workerBase) {
+      const cleanBase = (workerBase || "").trim().replace(/\/+$/, "");
+      if (cleanBase) {
+        const proxied = `${cleanBase}/?url=${encodeURIComponent(feedUrl)}`;
+        const res = await fetch(proxied);
+        if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
+        return await res.text();
+      }
+      const res = await fetch(feedUrl);
+      if (!res.ok) throw new Error(`Direct HTTP ${res.status}`);
       return await res.text();
     }
 
@@ -158,7 +188,9 @@
       const dedupeEmail = document.getElementById("dedupeEmail").checked;
       let rows = [...allRows];
 
-      if (emailOnly) rows = rows.filter(r => r.host_email);
+      if (emailOnly) {
+        rows = rows.filter(r => r.host_email);
+      }
       if (dedupeEmail) {
         const seen = new Set();
         rows = rows.filter(r => {
@@ -179,7 +211,7 @@
           <td>${escapeHtml(r.show)}</td>
           <td>${escapeHtml(r.host_name)}</td>
           <td>${escapeHtml(r.host_email)}</td>
-          <td>${r.podcast_website ? `<a href="${escapeAttr(r.podcast_website)}" target="_blank" rel="noopener">Link</a>` : ""}</td>
+          <td>${r.podcast_website ? `<a href="${escapeAttr(r.podcast_website)}" target="_blank" rel="noopener">Website</a>` : ""}</td>
           <td>${r.episode_url ? `<a href="${escapeAttr(r.episode_url)}" target="_blank" rel="noopener">${escapeHtml(r.episode_title)}</a>` : escapeHtml(r.episode_title)}</td>
           <td>${escapeHtml(r.published_local)}</td>
           <td>${escapeHtml(r.feed_url)}</td>
@@ -190,7 +222,9 @@
     }
 
     function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
     }
 
     function escapeAttr(s) {
@@ -204,11 +238,16 @@
 
     function downloadCsv() {
       const rows = getVisibleRows();
-      const headers = ["show", "host_name", "host_email", "podcast_website", "episode_title", "published_local", "episode_url", "audio_url", "description", "feed_url"];
+      const headers = [
+        "show", "host_name", "host_email", "podcast_website",
+        "episode_title", "published_local", "episode_url",
+        "audio_url", "description", "feed_url"
+      ];
       const lines = [
         headers.join(","),
         ...rows.map(r => headers.map(h => csvEscape(r[h])).join(","))
       ];
+
       const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const kw = (document.getElementById("keyword").value.trim() || "podcasts").replace(/[^a-zA-Z0-9]+/g, "_");
@@ -228,7 +267,7 @@
       const keyword = document.getElementById("keyword").value.trim();
       const days = Number(document.getElementById("windowDays").value);
       const limit = Number(document.getElementById("limit").value);
-      const proxy = document.getElementById("proxy").value.trim();
+      const workerBase = workerInput.value.trim();
       const statusEl = document.getElementById("status");
       const btn = document.getElementById("searchBtn");
 
@@ -241,17 +280,17 @@
       try {
         const shows = await jsonpItunes(keyword, limit);
         const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
-        let corsBlocked = 0;
+        let failedFeeds = 0;
 
         for (let i = 0; i < shows.length; i++) {
           const show = shows[i];
           const feedUrl = show.feedUrl;
           const showName = show.collectionName || "Unknown";
-          statusEl.textContent = `Scanning feeds (${i + 1}/${shows.length}): ${showName}`;
+          statusEl.textContent = `Checking feeds (${i + 1}/${shows.length}): ${showName}`;
           if (!feedUrl) continue;
 
           try {
-            const xmlText = await fetchFeedXml(feedUrl, proxy);
+            const xmlText = await fetchFeedXml(feedUrl, workerBase);
             const doc = new DOMParser().parseFromString(xmlText, "text/xml");
             const { hostName, hostEmail, podcastWebsite } = extractHostInfo(doc);
             const items = Array.from(doc.querySelectorAll("channel > item"));
@@ -271,17 +310,23 @@
                 published_local: new Date(pubMs).toLocaleString(),
                 episode_url: (item.querySelector("link")?.textContent || "").trim(),
                 audio_url: enclosure ? (enclosure.getAttribute("url") || "") : "",
-                description: (item.querySelector("description")?.textContent || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300),
+                description: (item.querySelector("description")?.textContent || "")
+                  .replace(/<[^>]+>/g, " ")
+                  .replace(/\s+/g, " ")
+                  .trim()
+                  .slice(0, 300),
                 feed_url: feedUrl
               });
             }
           } catch (_) {
-            corsBlocked++;
+            failedFeeds++;
           }
         }
 
         renderTable();
-        statusEl.textContent = `Done. Found ${allRows.length} matching episode row(s)` + (corsBlocked ? ` (${corsBlocked} feed(s) blocked by browser CORS without a proxy).` : ".");
+        statusEl.textContent =
+          `Done. Found ${allRows.length} matching row(s)` +
+          (failedFeeds ? ` (${failedFeeds} feed(s) skipped due to network/feed errors).` : ".");
       } catch (err) {
         statusEl.textContent = `Error: ${err.message}`;
       } finally {
