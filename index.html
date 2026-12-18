@@ -161,7 +161,7 @@
       grid-template-columns: 1fr auto;
       gap: 0.85rem;
       align-items: end;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
     }
 
     .controls-grid {
@@ -236,13 +236,41 @@
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
     }
 
+    /* Live Duplicate Alert */
+    .live-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .live-alert.show { display: flex; }
+    .live-alert svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    .live-alert.exact {
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: var(--red-dark);
+    }
+
+    .live-alert.partial {
+      background: #f4f4f5;
+      border: 1px solid var(--black);
+      color: var(--black);
+    }
+
     /* Keyword Chips */
     .chips-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
-      margin: -0.35rem 0 1.15rem;
+      margin: 0 0 1.15rem;
       min-height: 28px;
     }
 
@@ -268,10 +296,14 @@
       animation: popIn 0.22s ease;
     }
 
+    .chip.seen {
+      background: var(--red);
+    }
+
     .chip button {
       background: transparent;
       border: none;
-      color: #d4d4d8;
+      color: rgba(255, 255, 255, 0.75);
       padding: 0;
       cursor: pointer;
       display: grid;
@@ -280,7 +312,7 @@
       height: 14px;
     }
 
-    .chip button:hover { color: var(--red); }
+    .chip button:hover { color: #fff; }
 
     .chip-or {
       font-size: 0.68rem;
@@ -346,6 +378,12 @@
     .btn-outline:hover:not(:disabled) {
       background: var(--red-soft);
       border-color: var(--red);
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.7rem;
+      font-size: 0.75rem;
+      border-radius: 7px;
     }
 
     /* Progress Bar */
@@ -508,6 +546,117 @@
       color: #fff;
     }
 
+    /* Compare Tool Card */
+    .compare-box {
+      background: #fafafa;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .compare-title {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--black);
+      margin: 0 0 0.75rem;
+    }
+
+    .compare-title svg { width: 17px; height: 17px; color: var(--red); }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .compare-result {
+      margin-top: 0.9rem;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .compare-result.show { display: block; }
+
+    .compare-verdict {
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .compare-verdict.used {
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: var(--red-dark);
+    }
+
+    .compare-verdict.fresh {
+      background: var(--black);
+      color: #fff;
+    }
+
+    .compare-verdict.partial {
+      background: #fff;
+      border: 1.5px solid var(--black);
+      color: var(--black);
+    }
+
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .term-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }
+
+    .term-card.used { border-color: var(--red-border); background: #fff8f8; }
+    .term-card.new { border-color: #d4d4d8; }
+
+    .term-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--black);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .term-pill {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .term-pill.used { background: var(--red); color: #fff; }
+    .term-pill.new { background: var(--black); color: #fff; }
+
+    .term-time {
+      margin-top: 0.3rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
     /* Filter Toolbar */
     .toolbar {
       display: flex;
@@ -582,7 +731,7 @@
     }
 
     thead th.col-check, tbody td.col-check {
-      width: 42px;
+      width: 44px;
       text-align: center;
     }
 
@@ -629,6 +778,15 @@
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
+
+    .dt-badge {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .dt-date { font-weight: 700; color: var(--black); white-space: nowrap; }
+    .dt-time { font-size: 0.74rem; color: var(--red-dark); font-weight: 600; white-space: nowrap; }
 
     .email-cell {
       display: inline-flex;
@@ -736,7 +894,7 @@
 
     @media (max-width: 960px) {
       .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .query-row { grid-template-columns: 1fr; }
+      .query-row, .compare-row { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 560px) {
@@ -756,12 +914,12 @@
         </div>
         <div>
           <h1>Podcast <span>Finder</span></h1>
-          <p class="sub">OR-search podcasts, save selections locally across searches, and export your final CSV.</p>
+          <p class="sub">OR-search podcasts, save selections locally, track search history with timestamps, and export CSV.</p>
         </div>
       </div>
       <div class="hero-badge">
         <span class="dot"></span>
-        Multi-Keyword OR + Local Saved List
+        OR Search + History & Compare
       </div>
     </div>
   </header>
@@ -791,6 +949,9 @@
           <span>Search & Scan</span>
         </button>
       </div>
+
+      <!-- Live Duplicate / History Check Banner -->
+      <div id="liveAlert" class="live-alert"></div>
 
       <div id="chipsBar" class="chips-bar"></div>
 
@@ -872,14 +1033,14 @@
       </div>
       <div class="stat-card">
         <div>
-          <div class="stat-label">Feeds Skipped</div>
-          <div id="statFailed" class="stat-value">0</div>
+          <div class="stat-label">Searches Logged</div>
+          <div id="statHistory" class="stat-value">0</div>
         </div>
-        <div class="stat-icon dark"><i data-lucide="alert-triangle"></i></div>
+        <div class="stat-icon dark"><i data-lucide="history"></i></div>
       </div>
     </section>
 
-    <!-- Tabbed Results Panel -->
+    <!-- Tabbed Results / Saved / History Panel -->
     <section class="panel">
       <div class="tabs-bar">
         <button id="tabResults" class="tab-btn active" type="button">
@@ -891,6 +1052,11 @@
           <i data-lucide="bookmark"></i>
           <span>Saved Selections</span>
           <span id="badgeSaved" class="tab-badge red">0</span>
+        </button>
+        <button id="tabHistory" class="tab-btn" type="button">
+          <i data-lucide="history"></i>
+          <span>Search History & Compare</span>
+          <span id="badgeHistory" class="tab-badge">0</span>
         </button>
       </div>
 
@@ -940,7 +1106,8 @@
         </div>
       </div>
 
-      <div class="table-wrap">
+      <!-- Search Results / Saved Table View -->
+      <div id="dataTableWrap" class="table-wrap">
         <table>
           <thead id="tableHead">
             <tr>
@@ -959,6 +1126,68 @@
           <tbody id="resultsBody"></tbody>
         </table>
       </div>
+
+      <!-- Search History & Compare View -->
+      <div id="historySection" class="hidden">
+        <!-- Compare Tool -->
+        <div class="compare-box">
+          <h3 class="compare-title">
+            <i data-lucide="git-compare"></i>
+            <span>Compare Search String Against History</span>
+          </h3>
+          <div class="compare-row">
+            <div class="input-wrap">
+              <i data-lucide="search-check" class="i-left"></i>
+              <input
+                id="compareInput"
+                type="text"
+                placeholder="Paste a keyword or OR string to check (e.g. SaaS OR startups OR AI)"
+              />
+            </div>
+            <button id="compareBtn" class="btn btn-primary" type="button">
+              <i data-lucide="scan-search"></i>
+              <span>Compare</span>
+            </button>
+          </div>
+          <div id="compareResult" class="compare-result"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="input-wrap table-search">
+              <i data-lucide="filter" class="i-left"></i>
+              <input id="historyFilter" type="text" placeholder="Filter history..." />
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button id="clearHistoryBtn" class="btn btn-outline" type="button" disabled>
+              <i data-lucide="trash-2"></i>
+              <span>Clear History</span>
+            </button>
+            <button id="exportHistoryCsvBtn" class="btn btn-dark" type="button" disabled>
+              <i data-lucide="download"></i>
+              <span>Export History CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date & Time Used</th>
+                <th>Search String & Terms</th>
+                <th>Window / Limit</th>
+                <th>Shows</th>
+                <th>Episodes</th>
+                <th>Emails</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -970,27 +1199,38 @@
   <script>
     const DEFAULT_WORKER_URL = "https://podcast-rss-relay.oscarmars1011.workers.dev";
     const STORAGE_SAVED_KEY = "pf_saved_entries_v1";
+    const STORAGE_HISTORY_KEY = "pf_search_history_v1";
     const CONCURRENCY = 6;
 
     const keywordInput = document.getElementById("keyword");
     const chipsBar = document.getElementById("chipsBar");
+    const liveAlert = document.getElementById("liveAlert");
     const workerInput = document.getElementById("workerUrl");
     const searchBtn = document.getElementById("searchBtn");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
     const exportSavedCsvBtn = document.getElementById("exportSavedCsvBtn");
     const clearSavedBtn = document.getElementById("clearSavedBtn");
+    const exportHistoryCsvBtn = document.getElementById("exportHistoryCsvBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const compareInput = document.getElementById("compareInput");
+    const compareBtn = document.getElementById("compareBtn");
+    const compareResult = document.getElementById("compareResult");
     const progressBox = document.getElementById("progressBox");
     const progressFill = document.getElementById("progressFill");
     const progressPct = document.getElementById("progressPct");
     const statusEl = document.getElementById("status");
     const tableFilter = document.getElementById("tableFilter");
     const savedFilter = document.getElementById("savedFilter");
+    const historyFilter = document.getElementById("historyFilter");
     const masterCheck = document.getElementById("masterCheck");
 
     const tabResults = document.getElementById("tabResults");
     const tabSaved = document.getElementById("tabSaved");
+    const tabHistory = document.getElementById("tabHistory");
     const resultsToolbar = document.getElementById("resultsToolbar");
     const savedToolbar = document.getElementById("savedToolbar");
+    const dataTableWrap = document.getElementById("dataTableWrap");
+    const historySection = document.getElementById("historySection");
     const tableHead = document.getElementById("tableHead");
 
     workerInput.value = localStorage.getItem("pf_worker_url") || DEFAULT_WORKER_URL;
@@ -1000,9 +1240,46 @@
 
     let allRows = [];
     let activeKeywords = [];
-    let currentTab = "results"; // "results" | "saved"
+    let currentTab = "results"; // "results" | "saved" | "history"
     let savedMap = loadSavedMap();
+    let searchHistory = loadHistory();
 
+    /* ---------- Helpers ---------- */
+    function formatDatePart(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function formatTimePart(iso) {
+      const d = new Date(iso);
+      return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function formatFullDateTime(iso) {
+      return `${formatDatePart(iso)} at ${formatTimePart(iso)}`;
+    }
+
+    function parseKeywords(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return [];
+      const parts = text.split(/\s+OR\s+|\s*\|\s*|\s*,\s*|\n+/i)
+        .map(p => p.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean);
+
+      const seen = new Set();
+      return parts.filter(p => {
+        const key = p.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function normalizeSetKey(terms) {
+      return terms.map(t => t.toLowerCase()).sort().join("||");
+    }
+
+    /* ---------- Saved Selections Storage ---------- */
     function makeEntryKey(row) {
       return [
         (row.feed_url || "").trim().toLowerCase(),
@@ -1044,39 +1321,148 @@
       clearSavedBtn.disabled = count === 0;
     }
 
-    function parseKeywords(raw) {
-      const text = String(raw || "").trim();
-      if (!text) return [];
-      const parts = text.split(/\s+OR\s+|\s*\|\s*|\s*,\s*|\n+/i)
-        .map(p => p.trim().replace(/^["']|["']$/g, ""))
-        .filter(Boolean);
-
-      const seen = new Set();
-      return parts.filter(p => {
-        const key = p.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+    /* ---------- Search History Storage ---------- */
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
     }
 
+    function persistHistory() {
+      try {
+        localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(searchHistory));
+      } catch (_) {
+        showToast("Storage full — could not save search history");
+      }
+      updateHistoryIndicators();
+    }
+
+    function updateHistoryIndicators() {
+      const count = searchHistory.length;
+      document.getElementById("badgeHistory").textContent = count.toLocaleString();
+      document.getElementById("statHistory").textContent = count.toLocaleString();
+      exportHistoryCsvBtn.disabled = count === 0;
+      clearHistoryBtn.disabled = count === 0;
+    }
+
+    function recordSearchHistory({ rawQuery, keywords, days, limit, shows, episodes, emails }) {
+      const nowIso = new Date().toISOString();
+      const entry = {
+        id: "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        timestamp: nowIso,
+        query: rawQuery,
+        keywords,
+        setKey: normalizeSetKey(keywords),
+        days,
+        limit,
+        shows,
+        episodes,
+        emails
+      };
+      searchHistory.unshift(entry);
+      persistHistory();
+      renderChips();
+      if (currentTab === "history") renderHistoryTable();
+    }
+
+    function analyzeAgainstHistory(rawInput) {
+      const terms = parseKeywords(rawInput);
+      const setKey = normalizeSetKey(terms);
+
+      // Exact string or equivalent OR-set matches (history is sorted newest first)
+      const exactMatches = searchHistory.filter(h =>
+        h.setKey === setKey || h.query.trim().toLowerCase() === rawInput.trim().toLowerCase()
+      );
+
+      // Per-term latest usage
+      const termDetails = terms.map(term => {
+        const lc = term.toLowerCase();
+        const matches = searchHistory.filter(h =>
+          (h.keywords || []).some(k => k.toLowerCase() === lc)
+        );
+        return {
+          term,
+          usedCount: matches.length,
+          lastUsed: matches.length ? matches[0].timestamp : null
+        };
+      });
+
+      return { terms, exactMatches, termDetails };
+    }
+
+    function updateLiveAlert(terms) {
+      const raw = keywordInput.value.trim();
+      if (!terms.length || !searchHistory.length) {
+        liveAlert.className = "live-alert";
+        liveAlert.innerHTML = "";
+        return;
+      }
+
+      const { exactMatches, termDetails } = analyzeAgainstHistory(raw);
+      const usedTerms = termDetails.filter(t => t.usedCount > 0);
+
+      if (exactMatches.length) {
+        const latest = exactMatches[0];
+        liveAlert.className = "live-alert show exact";
+        liveAlert.innerHTML = `
+          <i data-lucide="alert-circle"></i>
+          <div>
+            Exact search already used <strong>${exactMatches.length}×</strong> — last run on
+            <strong>${escapeHtml(formatFullDateTime(latest.timestamp))}</strong>.
+          </div>
+        `;
+        lucide.createIcons();
+      } else if (usedTerms.length) {
+        const summary = usedTerms
+          .map(t => `<strong>${escapeHtml(t.term)}</strong> (${escapeHtml(formatFullDateTime(t.lastUsed))})`)
+          .join(", ");
+        liveAlert.className = "live-alert show partial";
+        liveAlert.innerHTML = `
+          <i data-lucide="clock"></i>
+          <div>
+            Partial overlap with past searches: ${summary}.
+          </div>
+        `;
+        lucide.createIcons();
+      } else {
+        liveAlert.className = "live-alert";
+        liveAlert.innerHTML = "";
+      }
+    }
+
+    /* ---------- Keyword Chips ---------- */
     function renderChips() {
       const terms = parseKeywords(keywordInput.value);
       activeKeywords = terms;
+      updateLiveAlert(terms);
+
       if (!terms.length) {
         chipsBar.innerHTML = "";
         return;
       }
 
-      const itemsHtml = terms.map((term, idx) => `
-        ${idx > 0 ? '<span class="chip-or">OR</span>' : ''}
-        <span class="chip">
-          ${escapeHtml(term)}
-          <button type="button" title="Remove ${escapeAttr(term)}" data-remove-idx="${idx}">
-            &times;
-          </button>
-        </span>
-      `).join("");
+      const seenSet = new Set();
+      for (const h of searchHistory) {
+        for (const k of (h.keywords || [])) seenSet.add(k.toLowerCase());
+      }
+
+      const itemsHtml = terms.map((term, idx) => {
+        const isSeen = seenSet.has(term.toLowerCase());
+        return `
+          ${idx > 0 ? '<span class="chip-or">OR</span>' : ''}
+          <span class="chip ${isSeen ? "seen" : ""}" title="${isSeen ? "Previously searched term" : "New term"}">
+            ${escapeHtml(term)}
+            <button type="button" title="Remove ${escapeAttr(term)}" data-remove-idx="${idx}">
+              &times;
+            </button>
+          </span>
+        `;
+      }).join("");
 
       chipsBar.innerHTML = `<span class="chip-label">Active (${terms.length}):</span>${itemsHtml}`;
 
@@ -1098,6 +1484,80 @@
       }
     });
 
+    /* ---------- Compare Tool ---------- */
+    function runCompare() {
+      const raw = compareInput.value.trim();
+      const terms = parseKeywords(raw);
+      if (!terms.length) {
+        showToast("Enter a search term or OR string to compare");
+        return;
+      }
+
+      const { exactMatches, termDetails } = analyzeAgainstHistory(raw);
+      const usedTerms = termDetails.filter(t => t.usedCount > 0);
+
+      let verdictHtml = "";
+      if (exactMatches.length) {
+        const latest = exactMatches[0];
+        verdictHtml = `
+          <div class="compare-verdict used">
+            <i data-lucide="alert-octagon"></i>
+            <span>
+              <strong>Already used (${exactMatches.length}×)</strong> — Most recent match was on
+              <strong>${escapeHtml(formatFullDateTime(latest.timestamp))}</strong>.
+            </span>
+          </div>
+        `;
+      } else if (usedTerms.length) {
+        verdictHtml = `
+          <div class="compare-verdict partial">
+            <i data-lucide="alert-triangle"></i>
+            <span>
+              <strong>Partial match:</strong> ${usedTerms.length} of ${terms.length} term(s) have been used before.
+            </span>
+          </div>
+        `;
+      } else {
+        verdictHtml = `
+          <div class="compare-verdict fresh">
+            <i data-lucide="check-circle-2"></i>
+            <span>
+              <strong>Brand new search!</strong> None of these terms appear in your search history.
+            </span>
+          </div>
+        `;
+      }
+
+      const cardsHtml = termDetails.map(t => `
+        <div class="term-card ${t.usedCount > 0 ? "used" : "new"}">
+          <div class="term-name">
+            <span>${escapeHtml(t.term)}</span>
+            <span class="term-pill ${t.usedCount > 0 ? "used" : "new"}">
+              ${t.usedCount > 0 ? `Used ${t.usedCount}×` : "New"}
+            </span>
+          </div>
+          <div class="term-time">
+            ${t.lastUsed
+              ? `Last used: <strong>${escapeHtml(formatFullDateTime(t.lastUsed))}</strong>`
+              : "Not found in history"}
+          </div>
+        </div>
+      `).join("");
+
+      compareResult.innerHTML = `${verdictHtml}<div class="term-grid">${cardsHtml}</div>`;
+      compareResult.classList.add("show");
+      lucide.createIcons();
+    }
+
+    compareBtn.addEventListener("click", runCompare);
+    compareInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runCompare();
+      }
+    });
+
+    /* ---------- UI Helpers ---------- */
     function showToast(msg) {
       const toast = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
@@ -1105,11 +1565,10 @@
       setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
-    function updateStats({ shows = 0, episodes = 0, emails = 0, failed = 0 }) {
+    function updateStats({ shows = 0, episodes = 0, emails = 0 }) {
       document.getElementById("statShows").textContent = shows.toLocaleString();
       document.getElementById("statEpisodes").textContent = episodes.toLocaleString();
       document.getElementById("statEmails").textContent = emails.toLocaleString();
-      document.getElementById("statFailed").textContent = failed.toLocaleString();
       document.getElementById("badgeResults").textContent = episodes.toLocaleString();
     }
 
@@ -1200,13 +1659,13 @@
       return await res.text();
     }
 
+    /* ---------- Filtering & Tabs ---------- */
     function getVisibleResultRows() {
       const emailOnly = document.getElementById("emailOnly").checked;
       const dedupeEmail = document.getElementById("dedupeEmail").checked;
       const q = tableFilter.value.trim().toLowerCase();
 
       let rows = [...allRows];
-
       if (emailOnly) rows = rows.filter(r => r.host_email);
       if (dedupeEmail) {
         const seen = new Set();
@@ -1244,21 +1703,27 @@
 
     function setTab(tab) {
       currentTab = tab;
-      const isResults = tab === "results";
-      tabResults.classList.toggle("active", isResults);
-      tabSaved.classList.toggle("active", !isResults);
-      resultsToolbar.classList.toggle("hidden", !isResults);
-      savedToolbar.classList.toggle("hidden", isResults);
+      tabResults.classList.toggle("active", tab === "results");
+      tabSaved.classList.toggle("active", tab === "saved");
+      tabHistory.classList.toggle("active", tab === "history");
 
-      // Update header first column between checkbox and remove action
+      resultsToolbar.classList.toggle("hidden", tab !== "results");
+      savedToolbar.classList.toggle("hidden", tab !== "saved");
+      dataTableWrap.classList.toggle("hidden", tab === "history");
+      historySection.classList.toggle("hidden", tab !== "history");
+
+      if (tab === "history") {
+        renderHistoryTable();
+        return;
+      }
+
       const firstTh = tableHead.querySelector("th.col-check");
-      if (isResults) {
+      if (tab === "results") {
         firstTh.innerHTML = `<input id="masterCheck" class="master-check" type="checkbox" title="Select / deselect all visible" />`;
         document.getElementById("masterCheck").addEventListener("change", onMasterCheckChange);
       } else {
         firstTh.innerHTML = `Del`;
       }
-
       renderTable();
     }
 
@@ -1266,11 +1731,8 @@
       const checked = e.target.checked;
       const visible = getVisibleResultRows();
       for (const r of visible) {
-        if (checked) {
-          savedMap.set(r._key, r);
-        } else {
-          savedMap.delete(r._key);
-        }
+        if (checked) savedMap.set(r._key, r);
+        else savedMap.delete(r._key);
       }
       persistSavedMap();
       renderTable();
@@ -1359,7 +1821,6 @@
         `;
       }).join("");
 
-      // Bind row checkboxes (Results tab)
       tbody.querySelectorAll("input.row-check").forEach(cb => {
         cb.addEventListener("change", () => {
           const key = cb.getAttribute("data-key");
@@ -1378,7 +1839,6 @@
         });
       });
 
-      // Bind remove buttons (Saved tab)
       tbody.querySelectorAll("button[data-remove-key]").forEach(btn => {
         btn.addEventListener("click", () => {
           const key = btn.getAttribute("data-remove-key");
@@ -1389,7 +1849,6 @@
         });
       });
 
-      // Bind copy email buttons
       tbody.querySelectorAll("button[data-copy]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const email = btn.getAttribute("data-copy");
@@ -1399,6 +1858,94 @@
           } catch (_) {
             showToast("Could not copy email");
           }
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById("historyBody");
+      const q = historyFilter.value.trim().toLowerCase();
+      const rows = q
+        ? searchHistory.filter(h =>
+            [h.query, (h.keywords || []).join(" "), formatFullDateTime(h.timestamp)]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          )
+        : searchHistory;
+
+      if (!rows.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <i data-lucide="history"></i>
+                <h3>No search history yet</h3>
+                <p>Every search you run is logged here automatically with its exact date and time.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = rows.map(h => {
+        const kwTags = (h.keywords || [])
+          .map(k => `<span class="kw-tag">${escapeHtml(k)}</span>`)
+          .join("");
+
+        return `
+          <tr>
+            <td>
+              <div class="dt-badge">
+                <span class="dt-date">${escapeHtml(formatDatePart(h.timestamp))}</span>
+                <span class="dt-time">${escapeHtml(formatTimePart(h.timestamp))}</span>
+              </div>
+            </td>
+            <td>
+              <div class="show-name">${escapeHtml(h.query)}</div>
+              <div>${kwTags}</div>
+            </td>
+            <td style="white-space: nowrap;">Last ${h.days}d / ${h.limit} shows</td>
+            <td><strong>${(h.shows || 0).toLocaleString()}</strong></td>
+            <td><strong>${(h.episodes || 0).toLocaleString()}</strong></td>
+            <td><strong style="color: var(--red-dark);">${(h.emails || 0).toLocaleString()}</strong></td>
+            <td style="white-space: nowrap;">
+              <button class="btn btn-dark btn-sm" type="button" data-rerun-id="${escapeAttr(h.id)}">
+                <i data-lucide="rotate-cw"></i> Re-run
+              </button>
+              <button class="remove-btn" type="button" data-del-history-id="${escapeAttr(h.id)}" title="Delete entry">
+                <i data-lucide="x"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("button[data-rerun-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-rerun-id");
+          const entry = searchHistory.find(h => h.id === id);
+          if (!entry) return;
+          keywordInput.value = entry.query;
+          document.getElementById("windowDays").value = String(entry.days);
+          document.getElementById("limit").value = String(entry.limit);
+          renderChips();
+          searchBtn.click();
+        });
+      });
+
+      tbody.querySelectorAll("button[data-del-history-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-del-history-id");
+          searchHistory = searchHistory.filter(h => h.id !== id);
+          persistHistory();
+          renderHistoryTable();
+          renderChips();
+          showToast("History entry removed");
         });
       });
 
@@ -1420,21 +1967,15 @@
       return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
     }
 
-    function exportRowsToCsv(rows, filenamePrefix) {
-      if (!rows.length) {
+    function downloadCsvFile(headers, rowsData, filenamePrefix) {
+      if (!rowsData.length) {
         showToast("No rows to export");
         return;
       }
-      const headers = [
-        "show", "matched_keywords", "host_name", "host_email", "podcast_website",
-        "episode_title", "published_local", "episode_url",
-        "audio_url", "description", "feed_url"
-      ];
       const lines = [
         headers.join(","),
-        ...rows.map(r => headers.map(h => csvEscape(r[h])).join(","))
+        ...rowsData.map(r => headers.map(h => csvEscape(r[h])).join(","))
       ];
-
       const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const today = new Date().toISOString().slice(0, 10);
@@ -1446,11 +1987,22 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`Downloaded ${rows.length} rows as CSV`);
+      showToast(`Downloaded ${rowsData.length} rows as CSV`);
     }
 
+    function exportRowsToCsv(rows, filenamePrefix) {
+      const headers = [
+        "show", "matched_keywords", "host_name", "host_email", "podcast_website",
+        "episode_title", "published_local", "episode_url",
+        "audio_url", "description", "feed_url"
+      ];
+      downloadCsvFile(headers, rows, filenamePrefix);
+    }
+
+    /* ---------- Search & Scan ---------- */
     searchBtn.addEventListener("click", async () => {
-      const keywords = parseKeywords(keywordInput.value);
+      const rawQuery = keywordInput.value.trim();
+      const keywords = parseKeywords(rawQuery);
       const days = Number(document.getElementById("windowDays").value);
       const limit = Number(document.getElementById("limit").value);
       const workerBase = workerInput.value.trim();
@@ -1464,7 +2016,7 @@
 
       allRows = [];
       renderTable();
-      updateStats({ shows: 0, episodes: 0, emails: 0, failed: 0 });
+      updateStats({ shows: 0, episodes: 0, emails: 0 });
       progressBox.classList.add("active");
       progressFill.style.width = "0%";
       progressPct.textContent = "0%";
@@ -1501,13 +2053,13 @@
         const uniqueShows = Array.from(showMap.values());
         const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
         let completed = 0;
-        let failedFeeds = 0;
         const uniqueEmails = new Set();
 
-        updateStats({ shows: uniqueShows.length, episodes: 0, emails: 0, failed: 0 });
+        updateStats({ shows: uniqueShows.length, episodes: 0, emails: 0 });
 
         if (!uniqueShows.length) {
           statusEl.textContent = "No podcasts found for those keywords.";
+          recordSearchHistory({ rawQuery, keywords, days, limit, shows: 0, episodes: 0, emails: 0 });
           return;
         }
 
@@ -1551,7 +2103,7 @@
                 allRows.push(row);
               }
             } catch (_) {
-              failedFeeds++;
+              // skip unreachable feed
             } finally {
               completed++;
               const pct = Math.round((completed / uniqueShows.length) * 100);
@@ -1561,8 +2113,7 @@
               updateStats({
                 shows: uniqueShows.length,
                 episodes: allRows.length,
-                emails: uniqueEmails.size,
-                failed: failedFeeds
+                emails: uniqueEmails.size
               });
             }
           }
@@ -1572,9 +2123,19 @@
           Array.from({ length: Math.min(CONCURRENCY, uniqueShows.length) }, () => worker())
         );
 
+        recordSearchHistory({
+          rawQuery,
+          keywords,
+          days,
+          limit,
+          shows: uniqueShows.length,
+          episodes: allRows.length,
+          emails: uniqueEmails.size
+        });
+
         renderTable();
         statusEl.textContent = `Done! Found ${allRows.length} episodes across ${uniqueShows.length} unique shows (${uniqueEmails.size} unique host emails).`;
-        showToast(`Scan complete: ${allRows.length} episodes found`);
+        showToast(`Scan complete & logged to History`);
       } catch (err) {
         statusEl.textContent = `Error: ${err.message}`;
         showToast("Scan error occurred");
@@ -1585,15 +2146,17 @@
       }
     });
 
-    // Event bindings
+    /* ---------- Event Bindings ---------- */
     tabResults.addEventListener("click", () => setTab("results"));
     tabSaved.addEventListener("click", () => setTab("saved"));
+    tabHistory.addEventListener("click", () => setTab("history"));
     masterCheck.addEventListener("change", onMasterCheckChange);
 
     document.getElementById("emailOnly").addEventListener("change", renderTable);
     document.getElementById("dedupeEmail").addEventListener("change", renderTable);
     tableFilter.addEventListener("input", renderTable);
     savedFilter.addEventListener("input", renderTable);
+    historyFilter.addEventListener("input", renderHistoryTable);
 
     exportCsvBtn.addEventListener("click", () => {
       const kw = (activeKeywords.join("_OR_") || "podcasts").replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 60);
@@ -1614,9 +2177,37 @@
       showToast("Cleared all saved selections");
     });
 
+    exportHistoryCsvBtn.addEventListener("click", () => {
+      const headers = ["date_time_local", "timestamp_iso", "query", "keywords", "window_days", "limit_per_keyword", "shows", "episodes", "unique_emails"];
+      const rows = searchHistory.map(h => ({
+        date_time_local: formatFullDateTime(h.timestamp),
+        timestamp_iso: h.timestamp,
+        query: h.query,
+        keywords: (h.keywords || []).join(" | "),
+        window_days: h.days,
+        limit_per_keyword: h.limit,
+        shows: h.shows,
+        episodes: h.episodes,
+        unique_emails: h.emails
+      }));
+      downloadCsvFile(headers, rows, "podcast_search_history");
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      if (!searchHistory.length) return;
+      if (!confirm(`Clear all ${searchHistory.length} search history records?`)) return;
+      searchHistory = [];
+      persistHistory();
+      renderHistoryTable();
+      renderChips();
+      compareResult.classList.remove("show");
+      showToast("Cleared search history");
+    });
+
     // Initialize UI
     renderChips();
     updateSavedIndicators();
+    updateHistoryIndicators();
     renderTable();
     lucide.createIcons();
   </script>
