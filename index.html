@@ -4,97 +4,946 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Podcast Finder & Contact Exporter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1150px; margin: 2rem auto; padding: 0 1rem; color: #111827; }
-    h1 { margin-bottom: 0.25rem; }
-    .sub { color: #4b5563; margin-top: 0; margin-bottom: 1.25rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
-    label.field { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; gap: 0.25rem; }
-    input, select, button { padding: 0.55rem 0.75rem; font-size: 0.95rem; border: 1px solid #d1d5db; border-radius: 6px; }
-    button { background: #111827; color: #fff; cursor: pointer; font-weight: 600; }
-    button.secondary { background: #fff; color: #111827; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0; }
-    .check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; cursor: pointer; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { border: 1px solid #e5e7eb; padding: 0.5rem; text-align: left; vertical-align: top; }
-    th { background: #f9fafb; }
-    .status { color: #374151; font-size: 0.9rem; }
+    :root {
+      --bg: #f8f8f9;
+      --surface: #ffffff;
+      --black: #0a0a0a;
+      --charcoal: #171717;
+      --border: #e5e5e7;
+      --text: #0f0f10;
+      --muted: #52525b;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(10, 10, 10, 0.05);
+      --shadow-md: 0 10px 30px -10px rgba(10, 10, 10, 0.12);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Top Brand Bar */
+    .hero {
+      background: linear-gradient(135deg, var(--black) 0%, #1c1c1e 65%, #3b0a0a 100%);
+      color: #fff;
+      padding: 2.25rem 1.5rem 2.75rem;
+      border-bottom: 4px solid var(--red);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.28) 0%, rgba(220, 38, 38, 0) 70%);
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--red);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg { color: #fff; width: 24px; height: 24px; }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span { color: var(--red); }
+
+    .sub {
+      margin: 0.25rem 0 0;
+      color: #d4d4d8;
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f4f4f5;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* Main Card */
+    .main-wrap {
+      margin-top: -1.5rem;
+      position: relative;
+      z-index: 2;
+      padding-bottom: 3rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .query-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.85rem;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--charcoal);
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .or-hint {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--red);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap .i-left {
+      position: absolute;
+      left: 0.8rem;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.72rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .input-wrap input[type="text"],
+    .input-wrap select {
+      padding-left: 2.35rem;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    /* Keyword Chips */
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin: -0.35rem 0 1.15rem;
+      min-height: 28px;
+    }
+
+    .chip-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--black);
+      color: #fff;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      animation: popIn 0.22s ease;
+    }
+
+    .chip button {
+      background: transparent;
+      border: none;
+      color: #d4d4d8;
+      padding: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+    }
+
+    .chip button:hover { color: var(--red); }
+
+    .chip-or {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--red);
+      padding: 0 0.1rem;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Montserrat', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg { width: 17px; height: 17px; }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--red-dark);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--black);
+      color: #fff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #27272a;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--black);
+      border-color: var(--black);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--black);
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      display: none;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .progress-box.active { display: block; animation: fadeIn 0.25s ease; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      color: var(--charcoal);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e4e4e7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--black), var(--red));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--red);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--black);
+      margin-top: 0.2rem;
+    }
+
+    .stat-value.red { color: var(--red); }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    .stat-icon.dark {
+      background: #f4f4f5;
+      color: var(--black);
+      border-color: var(--border);
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      background: #fff;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-pill:hover { border-color: var(--black); }
+    .toggle-pill input { accent-color: var(--red); cursor: pointer; margin: 0; }
+    .toggle-pill:has(input:checked) {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red-dark);
+    }
+
+    .table-search {
+      min-width: 220px;
+    }
+
+    .table-search input {
+      padding: 0.48rem 0.85rem 0.48rem 2.15rem;
+      font-size: 0.82rem;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    thead th {
+      background: var(--black);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.85rem 0.75rem;
+      text-align: left;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+
+    tbody td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text);
+    }
+
+    tbody tr {
+      background: #fff;
+      transition: background 0.15s ease;
+      animation: fadeIn 0.25s ease;
+    }
+
+    tbody tr:nth-child(even) { background: #fafafa; }
+    tbody tr:hover { background: var(--red-soft); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .show-name { font-weight: 700; color: var(--black); }
+    .kw-tag {
+      display: inline-block;
+      margin-top: 0.25rem;
+      margin-right: 0.25rem;
+      padding: 0.15rem 0.45rem;
+      background: var(--black);
+      color: #fff;
+      border-radius: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .email-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+      color: var(--red-dark);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.2rem;
+      cursor: pointer;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .copy-btn svg { width: 13px; height: 13px; }
+
+    a.ext-link {
+      color: var(--black);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--red);
+      transition: color 0.15s;
+    }
+
+    a.ext-link:hover { color: var(--red); }
+
+    .feed-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      max-width: 190px;
+      word-break: break-all;
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      color: var(--muted);
+    }
+
+    .empty-state svg {
+      width: 44px;
+      height: 44px;
+      color: var(--red);
+      margin-bottom: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 0.3rem;
+      color: var(--black);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .empty-state p { margin: 0; font-size: 0.85rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--black);
+      color: #fff;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--red);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .query-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.35rem; }
+    }
   </style>
 </head>
 <body>
-  <h1>Podcast Finder</h1>
-  <p class="sub">Search podcasts, filter recent episodes, pull host contacts, and download CSV directly.</p>
 
-  <div class="controls">
-    <label class="field">Keyword
-      <input id="keyword" type="text" value="AI" placeholder="e.g. AI, startups, marketing" />
-    </label>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="mic"></i>
+        </div>
+        <div>
+          <h1>Podcast <span>Finder</span></h1>
+          <p class="sub">Aggregate keywords with OR search, pull recent episodes, extract host emails & export CSV.</p>
+        </div>
+      </div>
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Multi-Keyword OR Engine
+      </div>
+    </div>
+  </header>
 
-    <label class="field">Time window
-      <select id="windowDays">
-        <option value="3">Last 3 days</option>
-        <option value="7" selected>Last 7 days</option>
-        <option value="30">Last month (30 days)</option>
-      </select>
-    </label>
+  <main class="container main-wrap">
+    <!-- Controls Panel -->
+    <section class="panel">
+      <div class="query-row">
+        <label class="field">
+          <span class="label-row">
+            <span>Keywords (Use OR to aggregate)</span>
+            <span class="or-hint">Example: AI OR startups OR SaaS</span>
+          </span>
+          <div class="input-wrap">
+            <i data-lucide="search" class="i-left"></i>
+            <input
+              id="keyword"
+              type="text"
+              value="AI OR startups OR marketing"
+              placeholder='e.g. AI OR startups OR "B2B sales"'
+            />
+          </div>
+        </label>
 
-    <label class="field">Shows to scan
-      <select id="limit">
-        <option value="25">25</option>
-        <option value="50" selected>50</option>
-        <option value="100">100</option>
-        <option value="200">200</option>
-      </select>
-    </label>
+        <button id="searchBtn" class="btn btn-primary" type="button">
+          <i data-lucide="radar"></i>
+          <span>Search & Scan</span>
+        </button>
+      </div>
 
-    <label class="field">Cloudflare Worker URL
-      <input id="workerUrl" type="text" placeholder="https://your-worker.workers.dev" style="min-width: 260px;" />
-    </label>
+      <div id="chipsBar" class="chips-bar"></div>
 
-    <button id="searchBtn" type="button">Search & Export Ready</button>
-  </div>
+      <div class="controls-grid">
+        <label class="field">
+          <span>Time Window</span>
+          <div class="input-wrap">
+            <i data-lucide="calendar-clock" class="i-left"></i>
+            <select id="windowDays">
+              <option value="3">Last 3 days</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="30">Last month (30 days)</option>
+            </select>
+          </div>
+        </label>
 
-  <div class="bar">
-    <label class="check">
-      <input id="emailOnly" type="checkbox" /> Only rows with host email
-    </label>
-    <label class="check">
-      <input id="dedupeEmail" type="checkbox" /> Unique host emails only
-    </label>
-    <button id="exportCsvBtn" class="secondary" type="button" disabled>Download CSV</button>
-    <span id="status" class="status"></span>
-  </div>
+        <label class="field">
+          <span>Shows Per Keyword</span>
+          <div class="input-wrap">
+            <i data-lucide="layers" class="i-left"></i>
+            <select id="limit">
+              <option value="25">25 shows</option>
+              <option value="50" selected>50 shows</option>
+              <option value="100">100 shows</option>
+              <option value="200">200 shows</option>
+            </select>
+          </div>
+        </label>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Show</th>
-          <th>Host Name</th>
-          <th>Host Email</th>
-          <th>Website</th>
-          <th>Episode</th>
-          <th>Published</th>
-          <th>Feed URL</th>
-        </tr>
-      </thead>
-      <tbody id="resultsBody"></tbody>
-    </table>
+        <label class="field" style="grid-column: span 2;">
+          <span>Cloudflare Worker URL (CORS Proxy)</span>
+          <div class="input-wrap">
+            <i data-lucide="globe" class="i-left"></i>
+            <input id="workerUrl" type="text" placeholder="https://your-worker.workers.dev" />
+          </div>
+        </label>
+      </div>
+
+      <div id="progressBox" class="progress-box">
+        <div class="progress-meta">
+          <span id="status">Ready</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Unique Shows</div>
+          <div id="statShows" class="stat-value">0</div>
+        </div>
+        <div class="stat-icon dark"><i data-lucide="radio"></i></div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Episodes Found</div>
+          <div id="statEpisodes" class="stat-value">0</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="disc-3"></i></div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Unique Emails</div>
+          <div id="statEmails" class="stat-value red">0</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="mail-check"></i></div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Feeds Skipped</div>
+          <div id="statFailed" class="stat-value">0</div>
+        </div>
+        <div class="stat-icon dark"><i data-lucide="alert-triangle"></i></div>
+      </div>
+    </section>
+
+    <!-- Results Panel -->
+    <section class="panel">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <label class="toggle-pill">
+            <input id="emailOnly" type="checkbox" />
+            <span>With host email only</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="dedupeEmail" type="checkbox" />
+            <span>Unique host emails</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="input-wrap table-search">
+            <i data-lucide="filter" class="i-left"></i>
+            <input id="tableFilter" type="text" placeholder="Filter results..." />
+          </div>
+          <button id="exportCsvBtn" class="btn btn-dark" type="button" disabled>
+            <i data-lucide="download"></i>
+            <span>Download CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Show & Keywords</th>
+              <th>Host Name</th>
+              <th>Host Email</th>
+              <th>Website</th>
+              <th>Episode</th>
+              <th>Published</th>
+              <th>Feed URL</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <i data-lucide="podcast"></i>
+                  <h3>No podcasts scanned yet</h3>
+                  <p>Enter keywords separated by <strong>OR</strong> above and click <strong>Search & Scan</strong>.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">
+    <i data-lucide="check-circle-2"></i>
+    <span id="toastMsg">Copied to clipboard</span>
   </div>
 
   <script>
-    // Optional: paste your Worker URL here once so you don't have to type it
     const DEFAULT_WORKER_URL = "https://podcast-rss-relay.oscarmars1011.workers.dev";
+    const CONCURRENCY = 6; // Parallel RSS fetches for faster scanning
 
+    const keywordInput = document.getElementById("keyword");
+    const chipsBar = document.getElementById("chipsBar");
     const workerInput = document.getElementById("workerUrl");
+    const searchBtn = document.getElementById("searchBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const progressBox = document.getElementById("progressBox");
+    const progressFill = document.getElementById("progressFill");
+    const progressPct = document.getElementById("progressPct");
+    const statusEl = document.getElementById("status");
+    const tableFilter = document.getElementById("tableFilter");
+
     workerInput.value = localStorage.getItem("pf_worker_url") || DEFAULT_WORKER_URL;
     workerInput.addEventListener("change", () => {
       localStorage.setItem("pf_worker_url", workerInput.value.trim());
     });
 
     let allRows = [];
+    let activeKeywords = [];
+
+    function parseKeywords(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return [];
+      // Split by OR (case-insensitive, word boundary) or commas/pipes/newlines
+      const parts = text.split(/\s+OR\s+|\s*\|\s*|\s*,\s*|\n+/i)
+        .map(p => p.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean);
+
+      // Deduplicate case-insensitively
+      const seen = new Set();
+      return parts.filter(p => {
+        const key = p.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function renderChips() {
+      const terms = parseKeywords(keywordInput.value);
+      activeKeywords = terms;
+      if (!terms.length) {
+        chipsBar.innerHTML = "";
+        return;
+      }
+
+      const itemsHtml = terms.map((term, idx) => `
+        ${idx > 0 ? '<span class="chip-or">OR</span>' : ''}
+        <span class="chip">
+          ${escapeHtml(term)}
+          <button type="button" title="Remove ${escapeAttr(term)}" data-remove-idx="${idx}">
+            &times;
+          </button>
+        </span>
+      `).join("");
+
+      chipsBar.innerHTML = `<span class="chip-label">Active (${terms.length}):</span>${itemsHtml}`;
+
+      chipsBar.querySelectorAll("button[data-remove-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-remove-idx"));
+          const next = terms.filter((_, idx) => idx !== i);
+          keywordInput.value = next.join(" OR ");
+          renderChips();
+        });
+      });
+    }
+
+    keywordInput.addEventListener("input", renderChips);
+    keywordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchBtn.click();
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function updateStats({ shows = 0, episodes = 0, emails = 0, failed = 0 }) {
+      document.getElementById("statShows").textContent = shows.toLocaleString();
+      document.getElementById("statEpisodes").textContent = episodes.toLocaleString();
+      document.getElementById("statEmails").textContent = emails.toLocaleString();
+      document.getElementById("statFailed").textContent = failed.toLocaleString();
+    }
 
     function jsonpItunes(term, limit) {
       return new Promise((resolve, reject) => {
@@ -102,7 +951,7 @@
         const script = document.createElement("script");
         const timer = setTimeout(() => {
           cleanup();
-          reject(new Error("iTunes search timed out"));
+          reject(new Error(`iTunes search timed out for "${term}"`));
         }, 15000);
 
         function cleanup() {
@@ -118,7 +967,7 @@
 
         script.onerror = () => {
           cleanup();
-          reject(new Error("iTunes request failed"));
+          reject(new Error(`iTunes request failed for "${term}"`));
         };
 
         script.src = `https://itunes.apple.com/search?media=podcast&entity=podcast&term=${encodeURIComponent(term)}&limit=${limit}&callback=${cbName}`;
@@ -186,6 +1035,8 @@
     function getVisibleRows() {
       const emailOnly = document.getElementById("emailOnly").checked;
       const dedupeEmail = document.getElementById("dedupeEmail").checked;
+      const q = tableFilter.value.trim().toLowerCase();
+
       let rows = [...allRows];
 
       if (emailOnly) {
@@ -200,25 +1051,84 @@
           return true;
         });
       }
+      if (q) {
+        rows = rows.filter(r =>
+          [r.show, r.host_name, r.host_email, r.episode_title, r.matched_keywords]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)
+        );
+      }
       return rows;
     }
 
     function renderTable() {
       const rows = getVisibleRows();
       const tbody = document.getElementById("resultsBody");
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${escapeHtml(r.show)}</td>
-          <td>${escapeHtml(r.host_name)}</td>
-          <td>${escapeHtml(r.host_email)}</td>
-          <td>${r.podcast_website ? `<a href="${escapeAttr(r.podcast_website)}" target="_blank" rel="noopener">Website</a>` : ""}</td>
-          <td>${r.episode_url ? `<a href="${escapeAttr(r.episode_url)}" target="_blank" rel="noopener">${escapeHtml(r.episode_title)}</a>` : escapeHtml(r.episode_title)}</td>
-          <td>${escapeHtml(r.published_local)}</td>
-          <td>${escapeHtml(r.feed_url)}</td>
-        </tr>
-      `).join("");
 
-      document.getElementById("exportCsvBtn").disabled = rows.length === 0;
+      if (!rows.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <i data-lucide="search-x"></i>
+                <h3>No matching rows</h3>
+                <p>Try adjusting your filters or running a new OR search.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        exportCsvBtn.disabled = true;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const kwTags = (r.matched_keywords || "")
+          .split("|")
+          .filter(Boolean)
+          .map(k => `<span class="kw-tag">${escapeHtml(k.trim())}</span>`)
+          .join("");
+
+        return `
+          <tr>
+            <td>
+              <div class="show-name">${escapeHtml(r.show)}</div>
+              <div>${kwTags}</div>
+            </td>
+            <td>${escapeHtml(r.host_name || "—")}</td>
+            <td>
+              ${r.host_email ? `
+                <span class="email-cell">
+                  ${escapeHtml(r.host_email)}
+                  <button class="copy-btn" type="button" title="Copy email" data-copy="${escapeAttr(r.host_email)}">
+                    <i data-lucide="copy"></i>
+                  </button>
+                </span>
+              ` : "—"}
+            </td>
+            <td>${r.podcast_website ? `<a class="ext-link" href="${escapeAttr(r.podcast_website)}" target="_blank" rel="noopener">Visit</a>` : "—"}</td>
+            <td>${r.episode_url ? `<a class="ext-link" href="${escapeAttr(r.episode_url)}" target="_blank" rel="noopener">${escapeHtml(r.episode_title)}</a>` : escapeHtml(r.episode_title)}</td>
+            <td style="white-space: nowrap;">${escapeHtml(r.published_local)}</td>
+            <td><span class="feed-code">${escapeHtml(r.feed_url)}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("button[data-copy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const email = btn.getAttribute("data-copy");
+          try {
+            await navigator.clipboard.writeText(email);
+            showToast(`Copied: ${email}`);
+          } catch (_) {
+            showToast("Could not copy email");
+          }
+        });
+      });
+
+      lucide.createIcons();
+      exportCsvBtn.disabled = false;
     }
 
     function escapeHtml(s) {
@@ -239,7 +1149,7 @@
     function downloadCsv() {
       const rows = getVisibleRows();
       const headers = [
-        "show", "host_name", "host_email", "podcast_website",
+        "show", "matched_keywords", "host_name", "host_email", "podcast_website",
         "episode_title", "published_local", "episode_url",
         "audio_url", "description", "feed_url"
       ];
@@ -250,7 +1160,7 @@
 
       const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const kw = (document.getElementById("keyword").value.trim() || "podcasts").replace(/[^a-zA-Z0-9]+/g, "_");
+      const kw = (activeKeywords.join("_OR_") || "podcasts").replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 60);
       const days = document.getElementById("windowDays").value;
       const today = new Date().toISOString().slice(0, 10);
 
@@ -261,82 +1171,152 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} rows to CSV`);
     }
 
-    document.getElementById("searchBtn").addEventListener("click", async () => {
-      const keyword = document.getElementById("keyword").value.trim();
+    searchBtn.addEventListener("click", async () => {
+      const keywords = parseKeywords(keywordInput.value);
       const days = Number(document.getElementById("windowDays").value);
       const limit = Number(document.getElementById("limit").value);
       const workerBase = workerInput.value.trim();
-      const statusEl = document.getElementById("status");
-      const btn = document.getElementById("searchBtn");
 
-      if (!keyword) return;
+      if (!keywords.length) {
+        showToast("Enter at least one keyword");
+        return;
+      }
+
       allRows = [];
       renderTable();
-      btn.disabled = true;
-      statusEl.textContent = `Searching iTunes for "${keyword}"...`;
+      updateStats({ shows: 0, episodes: 0, emails: 0, failed: 0 });
+      progressBox.classList.add("active");
+      progressFill.style.width = "0%";
+      progressPct.textContent = "0%";
+
+      searchBtn.disabled = true;
+      searchBtn.innerHTML = `<i data-lucide="loader-2" class="spin"></i><span>Scanning...</span>`;
+      lucide.createIcons();
+
+      statusEl.textContent = `Searching ${keywords.length} keyword(s) simultaneously: ${keywords.join(" OR ")}...`;
 
       try {
-        const shows = await jsonpItunes(keyword, limit);
-        const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
-        let failedFeeds = 0;
+        // Run all keyword searches simultaneously
+        const searchResults = await Promise.allSettled(
+          keywords.map(kw => jsonpItunes(kw, limit).then(res => ({ kw, res })))
+        );
 
-        for (let i = 0; i < shows.length; i++) {
-          const show = shows[i];
-          const feedUrl = show.feedUrl;
-          const showName = show.collectionName || "Unknown";
-          statusEl.textContent = `Checking feeds (${i + 1}/${shows.length}): ${showName}`;
-          if (!feedUrl) continue;
-
-          try {
-            const xmlText = await fetchFeedXml(feedUrl, workerBase);
-            const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-            const { hostName, hostEmail, podcastWebsite } = extractHostInfo(doc);
-            const items = Array.from(doc.querySelectorAll("channel > item"));
-
-            for (const item of items) {
-              const pubStr = (item.querySelector("pubDate")?.textContent || "").trim();
-              const pubMs = Date.parse(pubStr);
-              if (Number.isNaN(pubMs) || pubMs < cutoffMs) continue;
-
-              const enclosure = item.querySelector("enclosure");
-              allRows.push({
-                show: showName,
-                host_name: hostName,
-                host_email: hostEmail,
-                podcast_website: podcastWebsite,
-                episode_title: (item.querySelector("title")?.textContent || "").trim(),
-                published_local: new Date(pubMs).toLocaleString(),
-                episode_url: (item.querySelector("link")?.textContent || "").trim(),
-                audio_url: enclosure ? (enclosure.getAttribute("url") || "") : "",
-                description: (item.querySelector("description")?.textContent || "")
-                  .replace(/<[^>]+>/g, " ")
-                  .replace(/\s+/g, " ")
-                  .trim()
-                  .slice(0, 300),
-                feed_url: feedUrl
+        // Deduplicate shows by feedUrl and track all matched keywords
+        const showMap = new Map();
+        for (const item of searchResults) {
+          if (item.status !== "fulfilled") continue;
+          const { kw, res } = item.value;
+          for (const show of res) {
+            if (!show.feedUrl) continue;
+            if (!showMap.has(show.feedUrl)) {
+              showMap.set(show.feedUrl, {
+                feedUrl: show.feedUrl,
+                showName: show.collectionName || "Unknown",
+                keywords: new Set([kw])
               });
+            } else {
+              showMap.get(show.feedUrl).keywords.add(kw);
             }
-          } catch (_) {
-            failedFeeds++;
           }
         }
 
+        const uniqueShows = Array.from(showMap.values());
+        const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
+        let completed = 0;
+        let failedFeeds = 0;
+        const uniqueEmails = new Set();
+
+        updateStats({ shows: uniqueShows.length, episodes: 0, emails: 0, failed: 0 });
+
+        if (!uniqueShows.length) {
+          statusEl.textContent = "No podcasts found for those keywords.";
+          return;
+        }
+
+        // Process RSS feeds with controlled concurrency
+        let idx = 0;
+        async function worker() {
+          while (idx < uniqueShows.length) {
+            const current = uniqueShows[idx++];
+            try {
+              const xmlText = await fetchFeedXml(current.feedUrl, workerBase);
+              const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+              const { hostName, hostEmail, podcastWebsite } = extractHostInfo(doc);
+              const items = Array.from(doc.querySelectorAll("channel > item"));
+              const matchedStr = Array.from(current.keywords).join(" | ");
+
+              for (const item of items) {
+                const pubStr = (item.querySelector("pubDate")?.textContent || "").trim();
+                const pubMs = Date.parse(pubStr);
+                if (Number.isNaN(pubMs) || pubMs < cutoffMs) continue;
+
+                if (hostEmail) uniqueEmails.add(hostEmail.toLowerCase());
+                const enclosure = item.querySelector("enclosure");
+
+                allRows.push({
+                  show: current.showName,
+                  matched_keywords: matchedStr,
+                  host_name: hostName,
+                  host_email: hostEmail,
+                  podcast_website: podcastWebsite,
+                  episode_title: (item.querySelector("title")?.textContent || "").trim(),
+                  published_local: new Date(pubMs).toLocaleString(),
+                  episode_url: (item.querySelector("link")?.textContent || "").trim(),
+                  audio_url: enclosure ? (enclosure.getAttribute("url") || "") : "",
+                  description: (item.querySelector("description")?.textContent || "")
+                    .replace(/<[^>]+>/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim()
+                    .slice(0, 300),
+                  feed_url: current.feedUrl
+                });
+              }
+            } catch (_) {
+              failedFeeds++;
+            } finally {
+              completed++;
+              const pct = Math.round((completed / uniqueShows.length) * 100);
+              progressFill.style.width = `${pct}%`;
+              progressPct.textContent = `${pct}%`;
+              statusEl.textContent = `Scanned ${completed}/${uniqueShows.length} unique feeds: ${current.showName}`;
+              updateStats({
+                shows: uniqueShows.length,
+                episodes: allRows.length,
+                emails: uniqueEmails.size,
+                failed: failedFeeds
+              });
+            }
+          }
+        }
+
+        await Promise.all(
+          Array.from({ length: Math.min(CONCURRENCY, uniqueShows.length) }, () => worker())
+        );
+
         renderTable();
-        statusEl.textContent =
-          `Done. Found ${allRows.length} matching row(s)` +
-          (failedFeeds ? ` (${failedFeeds} feed(s) skipped due to network/feed errors).` : ".");
+        statusEl.textContent = `Done! Found ${allRows.length} episodes across ${uniqueShows.length} unique shows (${uniqueEmails.size} unique host emails).`;
+        showToast(`Scan complete: ${allRows.length} episodes found`);
       } catch (err) {
         statusEl.textContent = `Error: ${err.message}`;
+        showToast("Scan error occurred");
       } finally {
-        btn.disabled = false;
+        searchBtn.disabled = false;
+        searchBtn.innerHTML = `<i data-lucide="radar"></i><span>Search & Scan</span>`;
+        lucide.createIcons();
       }
     });
 
     document.getElementById("emailOnly").addEventListener("change", renderTable);
     document.getElementById("dedupeEmail").addEventListener("change", renderTable);
-    document.getElementById("exportCsvBtn").addEventListener("click", downloadCsv);
+    tableFilter.addEventListener("input", renderTable);
+    exportCsvBtn.addEventListener("click", downloadCsv);
+
+    // Initialize UI
+    renderChips();
+    lucide.createIcons();
   </script>
 </body>
 </html>
